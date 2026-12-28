@@ -52,10 +52,14 @@ class CaiDatActivity : Activity() {
     /** Back luôn về trang Gần đây, kể cả khi trang đó đã bị hệ thống đóng lúc đang chỉnh cài đặt. */
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        startActivity(
-            Intent(this, MainActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        )
+        try {
+            startActivity(
+                Intent(this, MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            )
+        } catch (e: SecurityException) {
+            // Android 16 có thể chặn mở lại trang chính từ đây; khi đó chỉ đóng trang cài đặt, không crash
+        }
         finish()
     }
 
