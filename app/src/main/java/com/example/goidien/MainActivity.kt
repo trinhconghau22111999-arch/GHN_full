@@ -529,6 +529,7 @@ class MainActivity : Activity() {
             Manifest.permission.WRITE_CALL_LOG,
             Manifest.permission.READ_PHONE_STATE,
             Manifest.permission.READ_PHONE_NUMBERS,
+            Manifest.permission.WRITE_CONTACTS,
             Manifest.permission.READ_CONTACTS
         )
         if (Build.VERSION.SDK_INT >= 33) ds.add(Manifest.permission.POST_NOTIFICATIONS)

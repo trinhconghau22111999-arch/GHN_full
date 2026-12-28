@@ -20,6 +20,7 @@ import android.text.style.AbsoluteSizeSpan
 import android.text.style.BackgroundColorSpan
 import android.text.style.StyleSpan
 import android.text.style.ForegroundColorSpan
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
@@ -58,6 +59,7 @@ class DanhBa(private val ctx: Context, private val chon: (String) -> Unit) {
 
     private var tatCa = listOf<Muc>()
     private var dangHien = listOf<Muc>()
+    private var nutMo: android.widget.Button? = null // nút Xoá đang hiện ở hàng nào (chỉ một hàng một lúc)
     private var danhBaApp = listOf<Muc>() // "Danh bạ cũ" lưu trong app, chỉ hiện khi tìm
 
     val oTim = EditText(ctx).apply {
@@ -195,6 +197,60 @@ class DanhBa(private val ctx: Context, private val chon: (String) -> Unit) {
         }
     }
 
+    /** Mở hoặc đóng nút Xoá của một hàng; mở hàng này thì đóng hàng đang mở khác. */
+    private fun datMo(nut: android.widget.Button, mo: Boolean) {
+        val w = ctx.dp(NUT_XOA_RONG).toFloat()
+        nut.animate().translationX(if (mo) 0f else w).setDuration(150).start()
+        if (mo) {
+            if (nutMo !== nut) nutMo?.let { datMo(it, false) }
+            nutMo = nut
+        } else if (nutMo === nut) {
+            nutMo = null
+        }
+    }
+
+    private fun xacNhanXoa(m: Muc) {
+        android.app.AlertDialog.Builder(ctx)
+            .setTitle("Xoá liên hệ?")
+            .setMessage("Xoá \"${m.ten}\" (${m.soLien}) khỏi danh bạ? Không hoàn tác được.")
+            .setPositiveButton("Xoá") { _, _ -> xoaSo(m) }
+            .setNegativeButton("Huỷ", null)
+            .show()
+    }
+
+    /** Xoá mọi liên hệ đang có số này trong danh bạ máy. */
+    private fun xoaSo(m: Muc) {
+        luong.execute {
+            val soDong = try {
+                val ma = mutableListOf<Long>()
+                ctx.contentResolver.query(
+                    Phone.CONTENT_URI, arrayOf(Phone.CONTACT_ID), "${Phone.NUMBER}=?", arrayOf(m.so), null
+                )?.use { c ->
+                    while (c.moveToNext()) ma.add(c.getLong(0))
+                }
+                var dem = 0
+                for (id in ma.distinct()) {
+                    dem += ctx.contentResolver.delete(
+                        android.provider.ContactsContract.RawContacts.CONTENT_URI,
+                        "${android.provider.ContactsContract.RawContacts.CONTACT_ID}=?",
+                        arrayOf(id.toString())
+                    )
+                }
+                dem
+            } catch (_: Exception) {
+                0
+            }
+            chinh.post {
+                if (soDong > 0) {
+                    android.widget.Toast.makeText(ctx, "Đã xoá liên hệ", android.widget.Toast.LENGTH_SHORT).show()
+                    hien(tatCa.filterNot { it.so == m.so })
+                } else {
+                    android.widget.Toast.makeText(ctx, "Không xoá được (kiểm tra quyền sửa danh bạ)", android.widget.Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
     private fun hien(ds: List<Muc>) {
         tatCa = ds
         daTai = true
@@ -253,11 +309,63 @@ class DanhBa(private val ctx: Context, private val chon: (String) -> Unit) {
                 setSpan(AbsoluteSizeSpan(16, true), it.ten.length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
         }
-        ds.adapter = object : ArrayAdapter<SpannableString>(ctx, android.R.layout.simple_list_item_1, dong) {
-            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View =
-                super.getView(position, convertView, parent).apply {
-                    setPadding(paddingLeft, ctx.dp(18), paddingRight, ctx.dp(18))
+        ds.adapter = object : android.widget.BaseAdapter() {
+            override fun getCount() = dong.size
+            override fun getItem(i: Int) = dong[i]
+            override fun getItemId(i: Int) = i.toLong()
+            override fun getView(i: Int, cu: View?, cha: ViewGroup): View {
+                val muc = dangHien[i]
+                val noi = TextView(ctx).apply {
+                    text = dong[i]
+                    setPadding(ctx.dp(16), ctx.dp(18), ctx.dp(16), ctx.dp(18))
                 }
+                val nutXoa = android.widget.Button(ctx).apply {
+                    text = "Xoá"
+                    isAllCaps = false
+                    setTextColor(android.graphics.Color.WHITE)
+                    setBackgroundColor(DO)
+                    translationX = ctx.dp(NUT_XOA_RONG).toFloat() // ẩn sẵn bên phải
+                    setOnClickListener { xacNhanXoa(muc) }
+                }
+                val khung = FrameLayout(ctx)
+                khung.addView(noi, FrameLayout.LayoutParams(-1, -2))
+                khung.addView(nutXoa, FrameLayout.LayoutParams(ctx.dp(NUT_XOA_RONG), -1, Gravity.END))
+                if (!muc.tuApp) {
+                    var x0 = 0f
+                    var tBanDau = 0f
+                    var keo = false
+                    khung.setOnTouchListener { _, e ->
+                        val w = ctx.dp(NUT_XOA_RONG).toFloat()
+                        when (e.actionMasked) {
+                            MotionEvent.ACTION_DOWN -> {
+                                x0 = e.rawX
+                                tBanDau = nutXoa.translationX
+                                keo = false
+                                true
+                            }
+                            MotionEvent.ACTION_MOVE -> {
+                                val dx = e.rawX - x0
+                                if (!keo && dx < -ctx.dp(12)) {
+                                    keo = true
+                                    khung.parent?.requestDisallowInterceptTouchEvent(true)
+                                }
+                                if (keo) nutXoa.translationX = (tBanDau + dx).coerceIn(0f, w)
+                                true
+                            }
+                            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                                when {
+                                    keo -> datMo(nutXoa, nutXoa.translationX < w / 2f)
+                                    nutMo != null -> datMo(nutMo!!, false)
+                                    e.actionMasked == MotionEvent.ACTION_UP -> chon(muc.soLien)
+                                }
+                                true
+                            }
+                            else -> false
+                        }
+                    }
+                }
+                return khung
+            }
         }
         trong.text = "Không có liên hệ nào"
         trong.visibility = if (dangHien.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE
@@ -265,6 +373,7 @@ class DanhBa(private val ctx: Context, private val chon: (String) -> Unit) {
 
     private companion object {
         const val TEP_NHO = "danh_ba_nho.txt"
+        const val NUT_XOA_RONG = 96
         val luong = Executors.newSingleThreadExecutor()
         val DAU = Regex("\\p{Mn}+")
 
