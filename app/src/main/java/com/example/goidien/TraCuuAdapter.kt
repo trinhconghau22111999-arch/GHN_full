@@ -69,7 +69,7 @@ class TraCuuAdapter(private val ctx: Context) : BaseAdapter() {
                 }
             }
             addView(ctx.hang().apply {
-                gravity = Gravity.CENTER_VERTICAL
+                gravity = Gravity.TOP // nút copy nằm ngang dòng đầu tiên của tên
                 addView(copyTen, LinearLayout.LayoutParams(ctx.dp(40), ctx.dp(40)))
                 addView(TextView(ctx).apply {
                     text = l.ten
