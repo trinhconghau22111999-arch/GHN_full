@@ -81,12 +81,17 @@ class TraCuuAdapter(private val ctx: Context) : BaseAdapter() {
             setTextColor(CHU)
             movementMethod = LinkMovementMethod.getInstance()
         }
+        // Các nút bên phải (ghi chú, nhắn tin, thông tin) nằm ngang dòng cuối của tên
+        val nutPhai = mutableListOf<View>()
         // Avatar: 1 dòng tên thì nằm giữa dòng đó; từ 2 dòng trở lên thì nằm giữa dòng 1 và dòng 2
         tenView.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
             val lay = (v as TextView).layout ?: return@addOnLayoutChangeListener
             val y = if (lay.lineCount <= 1) (lay.getLineTop(0) + lay.getLineBottom(0)) / 2f
                     else (lay.getLineBottom(0) + lay.getLineTop(1)) / 2f
             chuCai.translationY = y - ctx.dp(21)
+            val cuoi = lay.lineCount - 1
+            val yCuoi = (lay.getLineTop(cuoi) + lay.getLineBottom(cuoi)) / 2f
+            nutPhai.forEach { it.translationY = yCuoi - ctx.dp(24) }
         }
         val giua = ctx.cot().apply {
             addView(tenView)
@@ -128,10 +133,15 @@ class TraCuuAdapter(private val ctx: Context) : BaseAdapter() {
                     isFocusable = false
                     setOnClickListener { ctx.moGhiChu(l.so) }
                 }
-                addView(but, LinearLayout.LayoutParams(ctx.dp(48), ctx.dp(48)).apply { rightMargin = ctx.dp(16) })
+                nutPhai.add(but)
+                addView(but, LinearLayout.LayoutParams(ctx.dp(48), ctx.dp(48)).apply { rightMargin = ctx.dp(16); gravity = Gravity.TOP })
             }
-            if (ctx.tinNhanNhanh) addView(tinNhan, LinearLayout.LayoutParams(ctx.dp(48), ctx.dp(48)).apply { rightMargin = ctx.dp(16) })
-            addView(thongTin, LinearLayout.LayoutParams(ctx.dp(48), ctx.dp(48)))
+            if (ctx.tinNhanNhanh) {
+                nutPhai.add(tinNhan)
+                addView(tinNhan, LinearLayout.LayoutParams(ctx.dp(48), ctx.dp(48)).apply { rightMargin = ctx.dp(16); gravity = Gravity.TOP })
+            }
+            nutPhai.add(thongTin)
+            addView(thongTin, LinearLayout.LayoutParams(ctx.dp(48), ctx.dp(48)).apply { gravity = Gravity.TOP })
         }
     }
 }
