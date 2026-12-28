@@ -81,7 +81,7 @@ class TraCuuAdapter(private val ctx: Context) : BaseAdapter() {
             setTextColor(CHU)
             movementMethod = LinkMovementMethod.getInstance()
         }
-        // Các nút bên phải (ghi chú, nhắn tin, thông tin) nằm ngang dòng cuối của tên
+        // Các nút bên phải (ghi chú, nhắn tin, thông tin) nằm ngang dòng số điện thoại
         val nutPhai = mutableListOf<View>()
         // Avatar: 1 dòng tên thì nằm giữa dòng đó; từ 2 dòng trở lên thì nằm giữa dòng 1 và dòng 2
         tenView.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
@@ -89,17 +89,19 @@ class TraCuuAdapter(private val ctx: Context) : BaseAdapter() {
             val y = if (lay.lineCount <= 1) (lay.getLineTop(0) + lay.getLineBottom(0)) / 2f
                     else (lay.getLineBottom(0) + lay.getLineTop(1)) / 2f
             chuCai.translationY = y - ctx.dp(21)
-            val cuoi = lay.lineCount - 1
-            val yCuoi = (lay.getLineTop(cuoi) + lay.getLineBottom(cuoi)) / 2f
-            nutPhai.forEach { it.translationY = yCuoi - ctx.dp(24) }
+        }
+        val soView = TextView(ctx).apply {
+            text = soTo
+            textSize = 17f
+            setTextColor(Color.GRAY)
+        }
+        soView.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
+            val tam = v.top + v.height / 2f
+            nutPhai.forEach { it.translationY = tam - ctx.dp(24) }
         }
         val giua = ctx.cot().apply {
             addView(tenView)
-            addView(TextView(ctx).apply {
-                text = soTo
-                textSize = 17f
-                setTextColor(Color.GRAY)
-            })
+            addView(soView)
         }
         val thongTin = ImageButton(ctx).apply {
             setImageResource(R.drawable.ic_thong_tin)
