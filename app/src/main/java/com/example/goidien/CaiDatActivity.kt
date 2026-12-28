@@ -31,6 +31,7 @@ private const val VIEC_CAI = "com.example.goidien.KET_QUA_CAI"
 
 /** Cài đặt: xem phiên bản, kiểm tra bản mới nhất và cập nhật đè lên. */
 private const val KHOA_VI_TRI_CUON = "cai_dat_vi_tri_cuon"
+private const val KHOA_AN_XUONG_APP = "cai_dat_an_xuong_app"
 
 class CaiDatActivity : Activity() {
 
@@ -49,6 +50,9 @@ class CaiDatActivity : Activity() {
 
     private var cuon: ScrollView? = null
 
+    /** Bút đang ẩn khối "Xuống app" hay không. */
+    private var anXuongApp = false
+
     /** Back luôn về trang Gần đây, kể cả khi trang đó đã bị hệ thống đóng lúc đang chỉnh cài đặt. */
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
@@ -62,11 +66,13 @@ class CaiDatActivity : Activity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         cuon?.let { outState.putInt(KHOA_VI_TRI_CUON, it.scrollY) }
+        outState.putBoolean(KHOA_AN_XUONG_APP, anXuongApp)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         apGiaoDien()
         super.onCreate(savedInstanceState)
+        anXuongApp = savedInstanceState?.getBoolean(KHOA_AN_XUONG_APP, false) ?: false
         val goc = cot().apply { setPadding(dp(16), dp(8), dp(16), dp(24)) } // bớt khoảng trắng thừa phía trên
         goc.addView(chu("Cài đặt", 26f).apply { kieuTieuDe() }, -1, -2)
         goc.addView(chu("Phiên bản đang dùng: $banDangDung", 18f), -1, -2)
@@ -84,6 +90,28 @@ class CaiDatActivity : Activity() {
         }, khoang())
         goc.addView(nut("Đổi màu: ${CAC_MAU[mauDaChon].ten}") { chonMau() }, khoang())
         goc.addView(nut("Trang gọi: ${CAC_TRANG_GOI[trangGoi]}") { chonTrangGoi() }, khoang())
+        // Bút: ẩn hoặc hiện cả khối "Xuống app" bên dưới
+        val khoiXuongApp = mutableListOf<android.view.View>()
+        val penXuongApp = android.widget.ImageButton(this).apply {
+            setImageResource(R.drawable.ic_but)
+            setColorFilter(NEON)
+            contentDescription = "Bút: ẩn hoặc hiện mục Xuống app"
+            background = khungNeon(NEON, NEN_PHIM)
+            setOnClickListener {
+                anXuongApp = !anXuongApp
+                khoiXuongApp.forEach { it.visibility = if (anXuongApp) android.view.View.GONE else android.view.View.VISIBLE }
+            }
+        }
+        goc.addView(
+            android.widget.LinearLayout(this).apply {
+                orientation = android.widget.LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                addView(android.view.View(this@CaiDatActivity), android.widget.LinearLayout.LayoutParams(0, 1, 1f))
+                addView(penXuongApp, android.widget.LinearLayout.LayoutParams(dp(44), dp(44)))
+            },
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(16) }
+        )
+        val dauKhoi = goc.childCount
         goc.addView(chu("Xuống app", 20f).apply { kieuTieuDe() }, khoang())
         goc.addView(
             nut(if (goiBaCuoc) "Gọi 3 cuộc Tiết kiệm: Bật" else "Gọi 3 cuộc Tiết kiệm: Tắt", if (goiBaCuoc) DO else null) {
@@ -125,27 +153,11 @@ class CaiDatActivity : Activity() {
             },
             khoang()
         )
-        // Hàng bút: khi mục đang ẩn thì có bút, bấm bút và nhập đúng mật khẩu để hiện; đã hiện thì bút ẩn đi
-        val hangLuonGoi = android.widget.LinearLayout(this).apply {
-            orientation = android.widget.LinearLayout.HORIZONTAL
-            gravity = android.view.Gravity.CENTER_VERTICAL
-            if (daMoKhoaAn) {
-                addView(chu("Luôn gọi số", 20f).apply { kieuTieuDe() }, android.widget.LinearLayout.LayoutParams(0, -2, 1f))
-            } else {
-                addView(android.view.View(this@CaiDatActivity), android.widget.LinearLayout.LayoutParams(0, 1, 1f))
-            }
-            if (!daMoKhoaAn) addView(
-                android.widget.ImageButton(this@CaiDatActivity).apply {
-                    setImageResource(R.drawable.ic_but)
-                    setColorFilter(NEON)
-                    contentDescription = "Bút: nhập mật khẩu để hiện hoặc ẩn"
-                    background = khungNeon(NEON, NEN_PHIM)
-                    setOnClickListener { hoiMatKhauBut() }
-                },
-                android.widget.LinearLayout.LayoutParams(dp(44), dp(44))
-            )
+        for (i in dauKhoi until goc.childCount) khoiXuongApp.add(goc.getChildAt(i))
+        khoiXuongApp.forEach { it.visibility = if (anXuongApp) android.view.View.GONE else android.view.View.VISIBLE }
+        if (daMoKhoaAn) {
+            goc.addView(chu("Luôn gọi số", 20f).apply { kieuTieuDe() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(16) })
         }
-        goc.addView(hangLuonGoi, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(16) })
         if (daMoKhoaAn) {
             val soHienTai = soCoDinh
             goc.addView(chu(if (soHienTai.isEmpty()) "Đang tắt" else "Mọi lần bấm gọi sẽ gọi đến: $soHienTai", 15f), -1, -2)
