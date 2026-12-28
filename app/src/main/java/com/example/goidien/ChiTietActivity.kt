@@ -149,8 +149,30 @@ class ChiTietActivity : Activity() {
         o.requestFocus()
     }
 
+    /** Tên để trống rồi Lưu: hỏi xác nhận, sau đó xoá liên hệ khỏi danh bạ máy (không hoàn tác được). */
+    private fun xoaLienHe(ma: Long) {
+        AlertDialog.Builder(this)
+            .setTitle("Xoá liên hệ?")
+            .setMessage("Tên để trống sẽ xoá liên hệ này khỏi danh bạ. Không hoàn tác được.")
+            .setPositiveButton("Xoá") { _, _ ->
+                val soDong = try {
+                    contentResolver.delete(
+                        ContactsContract.RawContacts.CONTENT_URI,
+                        "${ContactsContract.RawContacts.CONTACT_ID}=?",
+                        arrayOf(ma.toString())
+                    )
+                } catch (e: Exception) {
+                    0
+                }
+                bao(if (soDong > 0) "Đã xoá liên hệ" else "Không xoá được liên hệ này")
+                if (soDong > 0) ve()
+            }
+            .setNegativeButton("Huỷ", null)
+            .show()
+    }
+
     private fun luuTen(ma: Long, tenMoi: String) {
-        if (tenMoi.isEmpty()) return bao("Tên không được để trống")
+        if (tenMoi.isEmpty()) return xoaLienHe(ma)
         val gia = ContentValues().apply {
             put(StructuredName.DISPLAY_NAME, tenMoi)
             // Xoá họ/tên tách riêng cũ, nếu không máy sẽ ghép lại thành tên cũ
