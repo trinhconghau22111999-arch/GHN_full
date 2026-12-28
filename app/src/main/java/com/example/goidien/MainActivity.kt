@@ -527,6 +527,7 @@ class MainActivity : Activity() {
             Manifest.permission.READ_CALL_LOG,
             Manifest.permission.WRITE_CALL_LOG,
             Manifest.permission.READ_PHONE_STATE,
+            Manifest.permission.READ_PHONE_NUMBERS,
             Manifest.permission.READ_CONTACTS
         )
         if (Build.VERSION.SDK_INT >= 33) ds.add(Manifest.permission.POST_NOTIFICATIONS)
@@ -638,12 +639,19 @@ class MainActivity : Activity() {
 
     /** Danh sách SIM gọi được; rỗng nếu chưa có quyền đọc trạng thái máy. */
     private fun dsSim(): List<PhoneAccountHandle> {
-        if (checkSelfPermission(Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) {
+        if (checkSelfPermission(Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED ||
+            checkSelfPermission(Manifest.permission.READ_PHONE_NUMBERS) != PackageManager.PERMISSION_GRANTED
+        ) {
             return emptyList()
         }
         val tm = getSystemService(TelecomManager::class.java)
-        return tm.callCapablePhoneAccounts.filter {
-            tm.getPhoneAccount(it)?.hasCapabilities(PhoneAccount.CAPABILITY_SIM_SUBSCRIPTION) == true
+        // Android 15 có thể ném SecurityException nếu chưa đủ quyền: coi như không có SIM, không crash
+        return try {
+            tm.callCapablePhoneAccounts.filter {
+                tm.getPhoneAccount(it)?.hasCapabilities(PhoneAccount.CAPABILITY_SIM_SUBSCRIPTION) == true
+            }
+        } catch (e: SecurityException) {
+            emptyList()
         }
     }
 
