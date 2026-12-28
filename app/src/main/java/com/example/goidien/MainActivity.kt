@@ -559,10 +559,12 @@ class MainActivity : Activity() {
             nutLuuViTri.text = ""
             nutLuuViTri.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_cham_doc, 0, 0, 0)
             nutLuuViTri.compoundDrawableTintList = android.content.res.ColorStateList.valueOf(mau)
+            nutLuuViTri.translationY = 0f // dấu 3 chấm đã nằm giữa nút, không cần nâng như dấu +
         } else {
             nutLuuViTri.setCompoundDrawables(null, null, null, null)
             nutLuuViTri.text = "+"
             nutLuuViTri.setTextColor(mau)
+            nutLuuViTri.translationY = -dp(5).toFloat()
         }
     }
 
