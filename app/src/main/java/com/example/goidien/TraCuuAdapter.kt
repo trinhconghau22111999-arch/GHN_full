@@ -59,6 +59,7 @@ class TraCuuAdapter(private val ctx: Context) : BaseAdapter() {
                 setSpan(ForegroundColorSpan(NEON), viTri, viTri + tu.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
         }
+        // Tên: biểu tượng copy nằm đầu dòng đầu, bấm vào là copy tên. Tên chiếm toàn bộ chiều ngang.
         val tenView = TextView(ctx).apply {
             val icon = ctx.getDrawable(R.drawable.ic_copy)!!.mutate().apply {
                 setTint(NEON)
@@ -81,27 +82,12 @@ class TraCuuAdapter(private val ctx: Context) : BaseAdapter() {
             setTextColor(CHU)
             movementMethod = LinkMovementMethod.getInstance()
         }
-        // Các nút bên phải (ghi chú, nhắn tin, thông tin) nằm ngang dòng số điện thoại
-        val nutPhai = mutableListOf<View>()
         // Avatar: 1 dòng tên thì nằm giữa dòng đó; từ 2 dòng trở lên thì nằm giữa dòng 1 và dòng 2
         tenView.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
             val lay = (v as TextView).layout ?: return@addOnLayoutChangeListener
             val y = if (lay.lineCount <= 1) (lay.getLineTop(0) + lay.getLineBottom(0)) / 2f
                     else (lay.getLineBottom(0) + lay.getLineTop(1)) / 2f
             chuCai.translationY = y - ctx.dp(21)
-        }
-        val soView = TextView(ctx).apply {
-            text = soTo
-            textSize = 17f
-            setTextColor(Color.GRAY)
-        }
-        soView.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
-            val tam = v.top + v.height / 2f
-            nutPhai.forEach { it.translationY = tam - ctx.dp(24) }
-        }
-        val giua = ctx.cot().apply {
-            addView(tenView)
-            addView(soView)
         }
         val thongTin = ImageButton(ctx).apply {
             setImageResource(R.drawable.ic_thong_tin)
@@ -121,11 +107,14 @@ class TraCuuAdapter(private val ctx: Context) : BaseAdapter() {
             isFocusable = false // để bấm vào dòng vẫn gọi
             setOnClickListener { ctx.nhanTin(l.so, ctx.tinNhanSan) }
         }
-        return ctx.hang().apply {
+        // Hàng số điện thoại: số bên trái, các nút bên phải nằm cùng hàng với số
+        val hangSo = ctx.hang().apply {
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(ctx.dp(4), ctx.dp(10), 0, ctx.dp(10))
-            addView(chuCai, LinearLayout.LayoutParams(ctx.dp(42), ctx.dp(42)).apply { gravity = Gravity.TOP })
-            addView(giua, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = ctx.dp(14) })
+            addView(TextView(ctx).apply {
+                text = soTo
+                textSize = 17f
+                setTextColor(Color.GRAY)
+            }, LinearLayout.LayoutParams(0, -2, 1f))
             if (ctx.batGhiChu && ctx.coGhiChu(l.so)) {
                 val but = ImageButton(ctx).apply {
                     setImageResource(R.drawable.ic_but)
@@ -135,15 +124,20 @@ class TraCuuAdapter(private val ctx: Context) : BaseAdapter() {
                     isFocusable = false
                     setOnClickListener { ctx.moGhiChu(l.so) }
                 }
-                nutPhai.add(but)
-                addView(but, LinearLayout.LayoutParams(ctx.dp(48), ctx.dp(48)).apply { rightMargin = ctx.dp(16); gravity = Gravity.TOP })
+                addView(but, LinearLayout.LayoutParams(ctx.dp(48), ctx.dp(48)).apply { rightMargin = ctx.dp(16) })
             }
-            if (ctx.tinNhanNhanh) {
-                nutPhai.add(tinNhan)
-                addView(tinNhan, LinearLayout.LayoutParams(ctx.dp(48), ctx.dp(48)).apply { rightMargin = ctx.dp(16); gravity = Gravity.TOP })
-            }
-            nutPhai.add(thongTin)
-            addView(thongTin, LinearLayout.LayoutParams(ctx.dp(48), ctx.dp(48)).apply { gravity = Gravity.TOP })
+            if (ctx.tinNhanNhanh) addView(tinNhan, LinearLayout.LayoutParams(ctx.dp(48), ctx.dp(48)).apply { rightMargin = ctx.dp(16) })
+            addView(thongTin, LinearLayout.LayoutParams(ctx.dp(48), ctx.dp(48)))
+        }
+        val giua = ctx.cot().apply {
+            addView(tenView)
+            addView(hangSo, LinearLayout.LayoutParams(-1, -2))
+        }
+        return ctx.hang().apply {
+            gravity = Gravity.TOP
+            setPadding(ctx.dp(4), ctx.dp(10), 0, ctx.dp(10))
+            addView(chuCai, LinearLayout.LayoutParams(ctx.dp(42), ctx.dp(42)).apply { gravity = Gravity.TOP })
+            addView(giua, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = ctx.dp(14) })
         }
     }
 }
