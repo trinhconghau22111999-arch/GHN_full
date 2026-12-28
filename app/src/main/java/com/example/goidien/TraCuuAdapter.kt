@@ -65,18 +65,22 @@ class TraCuuAdapter(private val ctx: Context) : BaseAdapter() {
                 setTint(NEON)
                 setBounds(0, 0, ctx.dp(26), ctx.dp(26))
             }
-            val chuoi = SpannableString("  " + l.ten)
-            chuoi.setSpan(ImageSpan(icon, ImageSpan.ALIGN_BASELINE), 0, 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-            chuoi.setSpan(object : ClickableSpan() {
-                override fun onClick(widget: View) {
-                    val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                    cm.setPrimaryClip(ClipData.newPlainText("ten", l.ten))
-                    Toast.makeText(ctx, "Đã copy tên", Toast.LENGTH_SHORT).show()
-                }
-                override fun updateDrawState(ds: TextPaint) {
-                    ds.isUnderlineText = false
-                }
-            }, 0, 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+            // Biểu tượng copy chỉ hiện khi nút nhắn tin đang bật (cùng cài đặt Tin nhắn nhanh)
+            val coCopy = ctx.tinNhanNhanh
+            val chuoi = SpannableString(if (coCopy) "  " + l.ten else l.ten)
+            if (coCopy) {
+                chuoi.setSpan(ImageSpan(icon, ImageSpan.ALIGN_BASELINE), 0, 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                chuoi.setSpan(object : ClickableSpan() {
+                    override fun onClick(widget: View) {
+                        val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        cm.setPrimaryClip(ClipData.newPlainText("ten", l.ten))
+                        Toast.makeText(ctx, "Đã copy tên", Toast.LENGTH_SHORT).show()
+                    }
+                    override fun updateDrawState(ds: TextPaint) {
+                        ds.isUnderlineText = false
+                    }
+                }, 0, 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
             text = chuoi
             textSize = 23f
             setTextColor(CHU)
