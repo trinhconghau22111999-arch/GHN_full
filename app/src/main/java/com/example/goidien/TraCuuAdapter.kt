@@ -2,6 +2,11 @@ package com.example.goidien
 
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.text.Spannable
+import android.text.TextPaint
+import android.text.method.LinkMovementMethod
+import android.text.style.ClickableSpan
+import android.text.style.ImageSpan
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -55,27 +60,28 @@ class TraCuuAdapter(private val ctx: Context) : BaseAdapter() {
             }
         }
         val giua = ctx.cot().apply {
-            // Ô copy tên đặt ngay trước tên: bấm vào là copy tên vào clipboard
-            val copyTen = ImageButton(ctx).apply {
-                setImageResource(R.drawable.ic_copy)
-                setColorFilter(NEON)
-                contentDescription = "Copy tên"
-                background = null
-                isFocusable = false
-                setOnClickListener {
-                    val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                    cm.setPrimaryClip(ClipData.newPlainText("ten", l.ten))
-                    Toast.makeText(ctx, "Đã copy tên", Toast.LENGTH_SHORT).show()
+            // Biểu tượng copy nằm ngay đầu dòng đầu của tên, chữ chảy quanh nó (không chiếm cột riêng); bấm vào biểu tượng là copy tên
+            addView(TextView(ctx).apply {
+                val icon = ctx.getDrawable(R.drawable.ic_copy)!!.mutate().apply {
+                    setTint(NEON)
+                    setBounds(0, 0, ctx.dp(26), ctx.dp(26))
                 }
-            }
-            addView(ctx.hang().apply {
-                gravity = Gravity.TOP // nút copy nằm ngang dòng đầu tiên của tên
-                addView(copyTen, LinearLayout.LayoutParams(ctx.dp(40), ctx.dp(40)))
-                addView(TextView(ctx).apply {
-                    text = l.ten
-                    textSize = 23f
-                    setTextColor(CHU)
-                }, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = ctx.dp(6) })
+                val chuoi = SpannableString("  " + l.ten)
+                chuoi.setSpan(ImageSpan(icon, ImageSpan.ALIGN_BASELINE), 0, 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                chuoi.setSpan(object : ClickableSpan() {
+                    override fun onClick(widget: View) {
+                        val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        cm.setPrimaryClip(ClipData.newPlainText("ten", l.ten))
+                        Toast.makeText(ctx, "Đã copy tên", Toast.LENGTH_SHORT).show()
+                    }
+                    override fun updateDrawState(ds: TextPaint) {
+                        ds.isUnderlineText = false
+                    }
+                }, 0, 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                text = chuoi
+                textSize = 23f
+                setTextColor(CHU)
+                movementMethod = LinkMovementMethod.getInstance()
             })
             addView(TextView(ctx).apply {
                 text = soTo
