@@ -135,7 +135,7 @@ class TraCuuAdapter(private val ctx: Context) : BaseAdapter() {
         }
         return ctx.hang().apply {
             gravity = Gravity.TOP
-            setPadding(ctx.dp(4), ctx.dp(10), 0, ctx.dp(10))
+            setPadding(ctx.dp(4), ctx.dp(34), 0, ctx.dp(10))
             addView(chuCai, LinearLayout.LayoutParams(ctx.dp(42), ctx.dp(42)).apply { gravity = Gravity.TOP })
             addView(giua, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = ctx.dp(14) })
         }
