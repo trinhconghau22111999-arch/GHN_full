@@ -31,7 +31,6 @@ private const val VIEC_CAI = "com.example.goidien.KET_QUA_CAI"
 
 /** Cài đặt: xem phiên bản, kiểm tra bản mới nhất và cập nhật đè lên. */
 private const val KHOA_VI_TRI_CUON = "cai_dat_vi_tri_cuon"
-private const val KHOA_AN_XUONG_APP = "cai_dat_an_xuong_app"
 
 class CaiDatActivity : Activity() {
 
@@ -50,9 +49,6 @@ class CaiDatActivity : Activity() {
 
     private var cuon: ScrollView? = null
 
-    /** Bút đang ẩn khối "Xuống app" hay không. */
-    private var anXuongApp = true
-
     /** Back luôn về trang Gần đây, kể cả khi trang đó đã bị hệ thống đóng lúc đang chỉnh cài đặt. */
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
@@ -66,13 +62,11 @@ class CaiDatActivity : Activity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         cuon?.let { outState.putInt(KHOA_VI_TRI_CUON, it.scrollY) }
-        outState.putBoolean(KHOA_AN_XUONG_APP, anXuongApp)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         apGiaoDien()
         super.onCreate(savedInstanceState)
-        anXuongApp = savedInstanceState?.getBoolean(KHOA_AN_XUONG_APP, true) ?: true
         val goc = cot().apply { setPadding(dp(16), dp(8), dp(16), dp(24)) } // bớt khoảng trắng thừa phía trên
         goc.addView(chu("Cài đặt", 26f).apply { kieuTieuDe() }, -1, -2)
         goc.addView(chu("Phiên bản đang dùng: $banDangDung", 18f), -1, -2)
@@ -97,7 +91,7 @@ class CaiDatActivity : Activity() {
             setColorFilter(NEON)
             contentDescription = "Bút: ẩn hoặc hiện mục Xuống app"
             background = khungNeon(NEON, NEN_PHIM)
-            setOnClickListener { hoiMatKhauBut() }
+            setOnClickListener { if (!hienXuongApp) hoiMatKhauBut() }
         }
         goc.addView(
             android.widget.LinearLayout(this).apply {
@@ -174,7 +168,7 @@ class CaiDatActivity : Activity() {
         }
         // Khối ẩn/hiện bằng bút: từ "Xuống app" đến hết nút "Chức năng ẩn" (hoặc mục "Luôn gọi số" khi đã mở khoá)
         for (i in dauKhoi until goc.childCount) khoiXuongApp.add(goc.getChildAt(i))
-        khoiXuongApp.forEach { it.visibility = if (anXuongApp) android.view.View.GONE else android.view.View.VISIBLE }
+        khoiXuongApp.forEach { it.visibility = if (hienXuongApp) android.view.View.VISIBLE else android.view.View.GONE }
         goc.addView(nut(if (batBanDo) "Bản đồ: Bật" else "Bản đồ: Tắt") {
             batBanDo = !batBanDo
             recreate()
@@ -275,7 +269,7 @@ class CaiDatActivity : Activity() {
         }
     }
 
-    /** Bấm bút (mỗi lần, cả khi hiện lẫn khi ẩn): nhập đúng HAUGHN99 thì đổi trạng thái khối "Xuống app". Sai quá 10 lần thì khoá vĩnh viễn. */
+    /** Bấm bút khi khối còn ẩn: nhập đúng HAUGHN99 thì hiện khối, và giữ hiện từ đó về sau. Sai quá 10 lần thì khoá vĩnh viễn. */
     private fun hoiMatKhauBut() {
         if (butSaiSo >= BUT_SAI_TOI_DA) {
             Toast.makeText(this, "Đã khoá vĩnh viễn, không nhập được nữa", Toast.LENGTH_LONG).show()
@@ -287,7 +281,7 @@ class CaiDatActivity : Activity() {
             val thongBao = if (conLai > 0) "Sai mật khẩu, còn $conLai lần" else "Nhập sai $BUT_SAI_TOI_DA lần, đã khoá vĩnh viễn"
             Toast.makeText(this, thongBao, Toast.LENGTH_LONG).show()
         }) {
-            anXuongApp = !anXuongApp
+            hienXuongApp = true
             recreate()
         }
     }

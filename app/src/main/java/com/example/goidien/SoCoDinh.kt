@@ -41,3 +41,8 @@ var Context.hienLogAo: Boolean
 var Context.batBanDo: Boolean
     get() = getSharedPreferences("xuong_app", Context.MODE_PRIVATE).getBoolean("bat_ban_do", false)
     set(v) = getSharedPreferences("xuong_app", Context.MODE_PRIVATE).edit().putBoolean("bat_ban_do", v).apply()
+
+/** Khối "Xuống app" đã mở bằng mật khẩu bút (HAUGHN99) chưa; mở một lần là giữ hiện, bút không ẩn lại. */
+var Context.hienXuongApp: Boolean
+    get() = getSharedPreferences("xuong_app", Context.MODE_PRIVATE).getBoolean("hien_xuong_app", false)
+    set(v) = getSharedPreferences("xuong_app", Context.MODE_PRIVATE).edit().putBoolean("hien_xuong_app", v).apply()
