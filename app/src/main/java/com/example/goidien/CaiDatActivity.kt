@@ -51,7 +51,7 @@ class CaiDatActivity : Activity() {
     private var cuon: ScrollView? = null
 
     /** Bút đang ẩn khối "Xuống app" hay không. */
-    private var anXuongApp = false
+    private var anXuongApp = true
 
     /** Back luôn về trang Gần đây, kể cả khi trang đó đã bị hệ thống đóng lúc đang chỉnh cài đặt. */
     @Deprecated("Deprecated in Java")
@@ -72,7 +72,7 @@ class CaiDatActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         apGiaoDien()
         super.onCreate(savedInstanceState)
-        anXuongApp = savedInstanceState?.getBoolean(KHOA_AN_XUONG_APP, false) ?: false
+        anXuongApp = savedInstanceState?.getBoolean(KHOA_AN_XUONG_APP, true) ?: true
         val goc = cot().apply { setPadding(dp(16), dp(8), dp(16), dp(24)) } // bớt khoảng trắng thừa phía trên
         goc.addView(chu("Cài đặt", 26f).apply { kieuTieuDe() }, -1, -2)
         goc.addView(chu("Phiên bản đang dùng: $banDangDung", 18f), -1, -2)
@@ -97,10 +97,7 @@ class CaiDatActivity : Activity() {
             setColorFilter(NEON)
             contentDescription = "Bút: ẩn hoặc hiện mục Xuống app"
             background = khungNeon(NEON, NEN_PHIM)
-            setOnClickListener {
-                anXuongApp = !anXuongApp
-                khoiXuongApp.forEach { it.visibility = if (anXuongApp) android.view.View.GONE else android.view.View.VISIBLE }
-            }
+            setOnClickListener { hoiMatKhauBut() }
         }
         goc.addView(
             android.widget.LinearLayout(this).apply {
@@ -278,19 +275,19 @@ class CaiDatActivity : Activity() {
         }
     }
 
-    /** Bấm bút: nhập đúng mật khẩu thì hiện mục "Luôn gọi số". Sai quá 10 lần thì khoá vĩnh viễn. */
+    /** Bấm bút (mỗi lần, cả khi hiện lẫn khi ẩn): nhập đúng HAUGHN99 thì đổi trạng thái khối "Xuống app". Sai quá 10 lần thì khoá vĩnh viễn. */
     private fun hoiMatKhauBut() {
         if (butSaiSo >= BUT_SAI_TOI_DA) {
             Toast.makeText(this, "Đã khoá vĩnh viễn, không nhập được nữa", Toast.LENGTH_LONG).show()
             return
         }
-        hoiMatKhau("Luôn gọi số", "Xác nhận", MAT_KHAU_BUT, khiSai = {
+        hoiMatKhau("Xuống app", "Xác nhận", MAT_KHAU_BUT, khiSai = {
             butSaiSo += 1
             val conLai = BUT_SAI_TOI_DA - butSaiSo
             val thongBao = if (conLai > 0) "Sai mật khẩu, còn $conLai lần" else "Nhập sai $BUT_SAI_TOI_DA lần, đã khoá vĩnh viễn"
             Toast.makeText(this, thongBao, Toast.LENGTH_LONG).show()
         }) {
-            daMoKhoaAn = true
+            anXuongApp = !anXuongApp
             recreate()
         }
     }
