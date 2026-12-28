@@ -332,22 +332,35 @@ class DanhBa(private val ctx: Context, private val chon: (String) -> Unit) {
                 khung.addView(nutXoa, FrameLayout.LayoutParams(ctx.dp(NUT_XOA_RONG), -1, Gravity.END))
                 if (!muc.tuApp) {
                     var x0 = 0f
+                    var y0 = 0f
                     var tBanDau = 0f
                     var keo = false
+                    var cuon = false
+                    val slop = ctx.dp(10).toFloat()
                     khung.setOnTouchListener { _, e ->
                         val w = ctx.dp(NUT_XOA_RONG).toFloat()
                         when (e.actionMasked) {
                             MotionEvent.ACTION_DOWN -> {
                                 x0 = e.rawX
+                                y0 = e.rawY
                                 tBanDau = nutXoa.translationX
                                 keo = false
+                                cuon = false
+                                // Giữ cử chỉ ở hàng này để danh sách không cướp khi vuốt ngang
+                                khung.parent?.requestDisallowInterceptTouchEvent(true)
                                 true
                             }
                             MotionEvent.ACTION_MOVE -> {
                                 val dx = e.rawX - x0
-                                if (!keo && dx < -ctx.dp(12)) {
-                                    keo = true
-                                    khung.parent?.requestDisallowInterceptTouchEvent(true)
+                                val dy = e.rawY - y0
+                                if (!keo && !cuon) {
+                                    if (Math.abs(dy) > slop && Math.abs(dy) > Math.abs(dx)) {
+                                        // Kéo dọc: trả quyền cho danh sách để cuộn
+                                        cuon = true
+                                        khung.parent?.requestDisallowInterceptTouchEvent(false)
+                                    } else if (dx < -slop && Math.abs(dx) > Math.abs(dy)) {
+                                        keo = true
+                                    }
                                 }
                                 if (keo) nutXoa.translationX = (tBanDau + dx).coerceIn(0f, w)
                                 true
@@ -355,6 +368,7 @@ class DanhBa(private val ctx: Context, private val chon: (String) -> Unit) {
                             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                                 when {
                                     keo -> datMo(nutXoa, nutXoa.translationX < w / 2f)
+                                    cuon -> nutMo?.let { datMo(it, false) }
                                     nutMo != null -> datMo(nutMo!!, false)
                                     e.actionMasked == MotionEvent.ACTION_UP -> chon(muc.soLien)
                                 }
