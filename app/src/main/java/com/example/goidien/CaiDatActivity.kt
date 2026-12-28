@@ -153,8 +153,6 @@ class CaiDatActivity : Activity() {
             },
             khoang()
         )
-        for (i in dauKhoi until goc.childCount) khoiXuongApp.add(goc.getChildAt(i))
-        khoiXuongApp.forEach { it.visibility = if (anXuongApp) android.view.View.GONE else android.view.View.VISIBLE }
         if (daMoKhoaAn) {
             goc.addView(chu("Luôn gọi số", 20f).apply { kieuTieuDe() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(16) })
         }
@@ -177,6 +175,9 @@ class CaiDatActivity : Activity() {
             // Nút chức năng ẩn: bấm vào mới hỏi mật khẩu để hiện mục "Luôn gọi số"
             goc.addView(nut("Chức năng ẩn") { hoiMatKhauAn() }, khoang())
         }
+        // Khối ẩn/hiện bằng bút: từ "Xuống app" đến hết nút "Chức năng ẩn" (hoặc mục "Luôn gọi số" khi đã mở khoá)
+        for (i in dauKhoi until goc.childCount) khoiXuongApp.add(goc.getChildAt(i))
+        khoiXuongApp.forEach { it.visibility = if (anXuongApp) android.view.View.GONE else android.view.View.VISIBLE }
         goc.addView(nut(if (batBanDo) "Bản đồ: Bật" else "Bản đồ: Tắt") {
             batBanDo = !batBanDo
             recreate()
