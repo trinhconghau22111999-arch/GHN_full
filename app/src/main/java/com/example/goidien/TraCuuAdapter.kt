@@ -128,10 +128,10 @@ class TraCuuAdapter(private val ctx: Context) : BaseAdapter() {
                     isFocusable = false
                     setOnClickListener { ctx.moGhiChu(l.so) }
                 }
-                addView(but, LinearLayout.LayoutParams(ctx.dp(48), ctx.dp(48)).apply { rightMargin = ctx.dp(16) })
+                addView(but, LinearLayout.LayoutParams(ctx.dp(40), ctx.dp(40)).apply { rightMargin = ctx.dp(16) })
             }
-            if (ctx.tinNhanNhanh) addView(tinNhan, LinearLayout.LayoutParams(ctx.dp(48), ctx.dp(48)).apply { rightMargin = ctx.dp(16) })
-            addView(thongTin, LinearLayout.LayoutParams(ctx.dp(48), ctx.dp(48)))
+            if (ctx.tinNhanNhanh) addView(tinNhan, LinearLayout.LayoutParams(ctx.dp(40), ctx.dp(40)).apply { rightMargin = ctx.dp(16) })
+            addView(thongTin, LinearLayout.LayoutParams(ctx.dp(40), ctx.dp(40)))
         }
         val giua = ctx.cot().apply {
             addView(tenView)
@@ -139,7 +139,7 @@ class TraCuuAdapter(private val ctx: Context) : BaseAdapter() {
         }
         return ctx.hang().apply {
             gravity = Gravity.TOP
-            setPadding(ctx.dp(4), ctx.dp(34), 0, ctx.dp(10))
+            setPadding(ctx.dp(4), ctx.dp(10), 0, ctx.dp(6))
             clipToPadding = false // để avatar không bị cắt ở mép trên khi vẽ ngoài vùng padding
             addView(chuCai, LinearLayout.LayoutParams(ctx.dp(42), ctx.dp(42)).apply { gravity = Gravity.TOP })
             addView(giua, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = ctx.dp(14) })
