@@ -1,5 +1,7 @@
 package com.example.goidien
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -14,6 +16,7 @@ import android.widget.BaseAdapter
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 
 class LienHe(val ten: String, val so: String)
 
@@ -52,10 +55,27 @@ class TraCuuAdapter(private val ctx: Context) : BaseAdapter() {
             }
         }
         val giua = ctx.cot().apply {
-            addView(TextView(ctx).apply {
-                text = l.ten
-                textSize = 23f
-                setTextColor(CHU)
+            // Ô copy tên đặt ngay trước tên: bấm vào là copy tên vào clipboard
+            val copyTen = ImageButton(ctx).apply {
+                setImageResource(R.drawable.ic_copy)
+                setColorFilter(NEON)
+                contentDescription = "Copy tên"
+                background = null
+                isFocusable = false
+                setOnClickListener {
+                    val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    cm.setPrimaryClip(ClipData.newPlainText("ten", l.ten))
+                    Toast.makeText(ctx, "Đã copy tên", Toast.LENGTH_SHORT).show()
+                }
+            }
+            addView(ctx.hang().apply {
+                gravity = Gravity.CENTER_VERTICAL
+                addView(copyTen, LinearLayout.LayoutParams(ctx.dp(40), ctx.dp(40)))
+                addView(TextView(ctx).apply {
+                    text = l.ten
+                    textSize = 23f
+                    setTextColor(CHU)
+                }, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = ctx.dp(6) })
             })
             addView(TextView(ctx).apply {
                 text = soTo
