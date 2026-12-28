@@ -93,15 +93,15 @@ class CaiDatActivity : Activity() {
             background = khungNeon(NEON, NEN_PHIM)
             setOnClickListener { if (!hienXuongApp) hoiMatKhauBut() }
         }
-        goc.addView(
-            android.widget.LinearLayout(this).apply {
-                orientation = android.widget.LinearLayout.HORIZONTAL
-                gravity = android.view.Gravity.CENTER_VERTICAL
-                addView(android.view.View(this@CaiDatActivity), android.widget.LinearLayout.LayoutParams(0, 1, 1f))
-                addView(penXuongApp, android.widget.LinearLayout.LayoutParams(dp(44), dp(44)))
-            },
-            LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(16) }
-        )
+        val hangBut = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            addView(android.view.View(this@CaiDatActivity), android.widget.LinearLayout.LayoutParams(0, 1, 1f))
+            addView(penXuongApp, android.widget.LinearLayout.LayoutParams(dp(44), dp(44)))
+        }
+        // Đã mở khối bằng mật khẩu thì không cần bút nữa: ẩn cả hàng bút
+        hangBut.visibility = if (hienXuongApp) android.view.View.GONE else android.view.View.VISIBLE
+        goc.addView(hangBut, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(16) })
         val dauKhoi = goc.childCount
         goc.addView(chu("Xuống app", 20f).apply { kieuTieuDe() }, khoang())
         goc.addView(
