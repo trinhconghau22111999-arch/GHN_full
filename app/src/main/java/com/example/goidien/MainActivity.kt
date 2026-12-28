@@ -298,6 +298,7 @@ class MainActivity : Activity() {
             visibility = View.GONE
         }
         dongSo.addView(nutLuuViTri, FrameLayout.LayoutParams(dp(56), dp(52), Gravity.START or Gravity.CENTER_VERTICAL))
+        capNhatNutLuuViTri()
         banPhim.addView(dongSo)
 
         for (dong in listOf("123", "456", "789", "*0#")) {
@@ -551,11 +552,26 @@ class MainActivity : Activity() {
         dongSo.visibility = if (coChu) View.VISIBLE else View.GONE
     }
 
+    /** Sau khi mở khoá chức năng ẩn: nút bên trái ô số đổi từ dấu "+" sang dấu 3 chấm dọc; chức năng giữ nguyên. */
+    private fun capNhatNutLuuViTri() {
+        val mau = if (mauDaChon == 0) Color.rgb(0, 172, 193) else NEON
+        if (daMoKhoaAn) {
+            nutLuuViTri.text = ""
+            nutLuuViTri.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_cham_doc, 0, 0, 0)
+            nutLuuViTri.compoundDrawableTintList = android.content.res.ColorStateList.valueOf(mau)
+        } else {
+            nutLuuViTri.setCompoundDrawables(null, null, null, null)
+            nutLuuViTri.text = "+"
+            nutLuuViTri.setTextColor(mau)
+        }
+    }
+
     /** Đang nhập số: ẩn lịch sử, hiện các liên hệ khớp ở trên cùng (không có thì để trống). */
     private fun hienTenDanhBa() {
         val so = edtSo.text.toString().trim()
         val dangNhap = so.isNotEmpty()
         hienHangSo()
+        capNhatNutLuuViTri()
         val soViTri = if (batBanDo) com.vitriso.app.Phone.looksLikePhone(so) else null
         val chuaLuu = soViTri != null &&
             com.vitriso.app.SyncHub.db(applicationContext).getPlace(soViTri) == null
