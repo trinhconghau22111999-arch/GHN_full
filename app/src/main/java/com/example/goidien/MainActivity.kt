@@ -224,7 +224,7 @@ class MainActivity : Activity() {
         boTraCuu = TraCuuAdapter(this)
         dsTraCuu = ListView(this).apply {
             adapter = boTraCuu
-            setOnItemClickListener { _, _, i, _ ->
+            chanClickKhiVuot { i ->
                 edtSo.setText(boTraCuu.getItem(i).so)
                 edtSo.setSelection(edtSo.text.length)
                 goi() // bấm vào dòng tra cứu là gọi luôn, không cần bấm thêm nút gọi

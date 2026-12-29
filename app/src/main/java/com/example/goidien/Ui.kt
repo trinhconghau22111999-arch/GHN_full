@@ -82,3 +82,25 @@ fun TextView.kieuTieuDe() {
     setTextColor(NEON)
     setShadowLayer((18f) * BONG, 0f, 0f, NEON)
 }
+
+/** Chỉ coi là chạm để chọn khi ngón tay không vuốt đi xa; vuốt sang trang khác thì không chọn số. */
+fun android.widget.ListView.chanClickKhiVuot(bam: (Int) -> Unit) {
+    var xDau = 0f
+    var yDau = 0f
+    var daVuot = false
+    val nguong = context.dp(12).toFloat()
+    setOnTouchListener { _, e ->
+        when (e.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> {
+                xDau = e.x
+                yDau = e.y
+                daVuot = false
+            }
+            android.view.MotionEvent.ACTION_MOVE -> {
+                if (Math.abs(e.x - xDau) > nguong || Math.abs(e.y - yDau) > nguong) daVuot = true
+            }
+        }
+        false
+    }
+    setOnItemClickListener { _, _, i, _ -> if (!daVuot) bam(i) }
+}
