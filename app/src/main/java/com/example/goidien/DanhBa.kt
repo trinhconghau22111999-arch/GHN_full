@@ -360,6 +360,10 @@ class DanhBa(private val ctx: Context, private val chon: (String) -> Unit) {
                                         khung.parent?.requestDisallowInterceptTouchEvent(false)
                                     } else if (dx < -slop && Math.abs(dx) > Math.abs(dy)) {
                                         keo = true
+                                    } else if (Math.abs(dx) > slop || Math.abs(dy) > slop) {
+                                        // Vuốt sang trang khác hoặc kéo lệch: không phải chạm để chọn số, trả quyền cho trang
+                                        cuon = true
+                                        khung.parent?.requestDisallowInterceptTouchEvent(false)
                                     }
                                 }
                                 if (keo) nutXoa.translationX = (tBanDau + dx).coerceIn(0f, w)
