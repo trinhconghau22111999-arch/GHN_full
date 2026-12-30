@@ -80,6 +80,9 @@ class GoiActivity : Activity() {
         if (isFinishing) CuocGoiService.capNhat = null
     }
 
+    /** Đang hiện dòng « cuộc gọi đã kết thúc » trước khi đóng màn gọi. */
+    private var dangBaoKetThuc = false
+
     private fun ve() {
         // Lỗi khi vẽ lại màn gọi không được làm sập cả app lúc đang nghe máy
         try {
@@ -95,6 +98,16 @@ class GoiActivity : Activity() {
         }
         if (call == null) {
             if (GoiLai.dangCho || GoiLai2.dangCho || GoiLai3.dangCho) return veCho()
+            if (dangBaoKetThuc) return
+            val thongBao = CuocGoiService.thongBaoKetThuc
+            if (thongBao != null) {
+                CuocGoiService.thongBaoKetThuc = null
+                dangBaoKetThuc = true
+                goc.removeAllViews()
+                goc.addView(chuGoi(thongBao, 22f), -1, -2)
+                goc.postDelayed({ finish() }, 1500L)
+                return
+            }
             finish()
             return
         }

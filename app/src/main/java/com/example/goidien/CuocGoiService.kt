@@ -15,6 +15,8 @@ class CuocGoiService : InCallService() {
     companion object {
         var dichVu: CuocGoiService? = null
         var cuocGoi: Call? = null
+        /** Dòng thông báo hiện trên màn gọi trước khi đóng (ví dụ: cuộc gọi đi không nối được). */
+        var thongBaoKetThuc: String? = null
         var capNhat: (() -> Unit)? = null
         var trangGoiDangMo = false
         var luotCuoc = 0L // tăng mỗi khi có cuộc gọi mới, để biết có cuộc mới chen vào không
@@ -64,13 +66,6 @@ class CuocGoiService : InCallService() {
     private val theoDoi = object : Call.Callback() {
         override fun onStateChanged(call: Call, state: Int) {
             if (state == Call.STATE_ACTIVE) daKetNoi.add(call)
-            if (state == Call.STATE_DISCONNECTED && !daKetNoi.contains(call) &&
-                call.details.callDirection == Call.Details.DIRECTION_OUTGOING
-            ) {
-                android.os.Handler(android.os.Looper.getMainLooper()).post {
-                    android.widget.Toast.makeText(this@CuocGoiService, "Cuộc gọi đã kết thúc", android.widget.Toast.LENGTH_SHORT).show()
-                }
-            }
             GoiLai.doiTrangThai(call, state)
             GoiLai2.doiTrangThai(call, state)
             GoiLai3.doiTrangThai(call, state)
@@ -112,6 +107,9 @@ class CuocGoiService : InCallService() {
     }
 
     override fun onCallRemoved(call: Call) {
+        if (call.details.callDirection == Call.Details.DIRECTION_OUTGOING && !daKetNoi.contains(call)) {
+            thongBaoKetThuc = "Cuộc gọi đã kết thúc"
+        }
         call.unregisterCallback(theoDoi)
         daKetNoi.remove(call)
         soCuaCuoc.remove(call)
