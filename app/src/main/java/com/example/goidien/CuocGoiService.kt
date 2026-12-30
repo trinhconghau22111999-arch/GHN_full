@@ -17,6 +17,8 @@ class CuocGoiService : InCallService() {
         var cuocGoi: Call? = null
         /** Dòng thông báo hiện trên màn gọi trước khi đóng (ví dụ: cuộc gọi đi không nối được). */
         var thongBaoKetThuc: String? = null
+        /** Cuộc gọi vừa kết thúc (để màn gọi vẫn vẽ đúng giao diện, chỉ đổi dòng trạng thái). */
+        var cuocGoiVuaKetThuc: Call? = null
         var capNhat: (() -> Unit)? = null
         var trangGoiDangMo = false
         var luotCuoc = 0L // tăng mỗi khi có cuộc gọi mới, để biết có cuộc mới chen vào không
@@ -72,6 +74,7 @@ class CuocGoiService : InCallService() {
                 soCoDinh.isNotEmpty() && !goiBaCuoc2 && !goiBaCuoc3
             ) {
                 thongBaoKetThuc = "Cuộc gọi đã kết thúc"
+                cuocGoiVuaKetThuc = call
             }
             GoiLai.doiTrangThai(call, state)
             GoiLai2.doiTrangThai(call, state)
@@ -119,6 +122,7 @@ class CuocGoiService : InCallService() {
             !goiBaCuoc2 && !goiBaCuoc3 && soCoDinh.isNotEmpty()
         ) {
             thongBaoKetThuc = "Cuộc gọi đã kết thúc"
+            cuocGoiVuaKetThuc = call
         }
         call.unregisterCallback(theoDoi)
         daKetNoi.remove(call)

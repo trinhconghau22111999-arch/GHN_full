@@ -82,6 +82,7 @@ class GoiActivity : Activity() {
 
     /** Đang hiện dòng « cuộc gọi đã kết thúc » trước khi đóng màn gọi. */
     private var dangBaoKetThuc = false
+    private var textKetThuc: String? = null
 
     private fun ve() {
         // Lỗi khi vẽ lại màn gọi không được làm sập cả app lúc đang nghe máy
@@ -93,21 +94,24 @@ class GoiActivity : Activity() {
     }
 
     private fun veChinh() {
-        val call = CuocGoiService.cuocGoi?.takeIf {
+        val dangCuoc = CuocGoiService.cuocGoi?.takeIf {
             it.state != Call.STATE_DISCONNECTED && it.state != Call.STATE_DISCONNECTING
         }
+        if (dangCuoc != null) {
+            dangBaoKetThuc = false
+            textKetThuc = null
+        }
+        val thongBao = CuocGoiService.thongBaoKetThuc
+        if (thongBao != null) {
+            // Cuộc vừa kết thúc: giữ nguyên giao diện gọi, chỉ đổi dòng trạng thái rồi đóng sau 1,5 giây
+            CuocGoiService.thongBaoKetThuc = null
+            dangBaoKetThuc = true
+            textKetThuc = thongBao
+            goc.postDelayed({ finish() }, 1500L)
+        }
+        val call = dangCuoc ?: (if (dangBaoKetThuc) CuocGoiService.cuocGoiVuaKetThuc else null)
         if (call == null) {
             if (GoiLai.dangCho || GoiLai2.dangCho || GoiLai3.dangCho) return veCho()
-            if (dangBaoKetThuc) return
-            val thongBao = CuocGoiService.thongBaoKetThuc
-            if (thongBao != null) {
-                CuocGoiService.thongBaoKetThuc = null
-                dangBaoKetThuc = true
-                goc.removeAllViews()
-                goc.addView(chuGoi(thongBao, 22f), -1, -2)
-                goc.postDelayed({ finish() }, 1500L)
-                return
-            }
             finish()
             return
         }
@@ -371,7 +375,7 @@ class GoiActivity : Activity() {
                 GoiLai.dangChay -> "Cuộc ${GoiLai.lan}/${GoiLai.TONG} • "
                 else -> ""
             }
-            goc.addView(chuGoi(dem + trangThai(call.state), co), -1, -2)
+            goc.addView(chuGoi(textKetThuc ?: (dem + trangThai(call.state)), co), -1, -2)
         }
     }
 
