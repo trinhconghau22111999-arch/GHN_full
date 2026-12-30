@@ -107,7 +107,10 @@ class CuocGoiService : InCallService() {
     }
 
     override fun onCallRemoved(call: Call) {
-        if (call.details.callDirection == Call.Details.DIRECTION_OUTGOING && !daKetNoi.contains(call)) {
+        // Hai chức năng Log ảo (Chặn số, 14s) không hiện dòng này
+        if (call.details.callDirection == Call.Details.DIRECTION_OUTGOING && !daKetNoi.contains(call) &&
+            !goiBaCuoc2 && !goiBaCuoc3
+        ) {
             thongBaoKetThuc = "Cuộc gọi đã kết thúc"
         }
         call.unregisterCallback(theoDoi)
