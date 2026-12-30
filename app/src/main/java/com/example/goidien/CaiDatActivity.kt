@@ -340,22 +340,6 @@ class CaiDatActivity : Activity() {
             .show()
     }
 
-    /** Bật một trong các chức năng xuống app (Gọi 3 cuộc, Log ảo Chặn số, Log ảo 14s, Chức năng ẩn) thì tự tích
-     *  «Dùng giao diện gọi của app»; tắt hết thì trả lại trạng thái trước đó. */
-    private fun dongBoGiaoDienGoi() {
-        val prefs = getSharedPreferences("xuong_app", android.content.Context.MODE_PRIVATE)
-        val coBatChucNang = goiBaCuoc || goiBaCuoc2 || goiBaCuoc3 || soCoDinh.isNotEmpty()
-        val daTuTich = prefs.getBoolean("da_tu_tich_giao_dien", false)
-        if (coBatChucNang && !daTuTich) {
-            prefs.edit().putBoolean("da_tu_tich_giao_dien", true).putInt("trang_goi_cu", trangGoi).apply()
-            trangGoi = 0
-        } else if (!coBatChucNang && daTuTich) {
-            val cu = prefs.getInt("trang_goi_cu", CAC_TRANG_GOI.lastIndex)
-            prefs.edit().putBoolean("da_tu_tich_giao_dien", false).apply()
-            trangGoi = cu
-        }
-    }
-
     private fun chonTrangGoi() {
         AlertDialog.Builder(this)
             .setTitle("Trang gọi")

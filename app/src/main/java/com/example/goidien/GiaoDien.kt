@@ -66,3 +66,18 @@ fun mo(mau: Int, doMo: Int) = Color.argb(doMo, Color.red(mau), Color.green(mau),
 fun toi(mau: Int, tiLe: Float) = Color.rgb(
     (Color.red(mau) * tiLe).toInt(), (Color.green(mau) * tiLe).toInt(), (Color.blue(mau) * tiLe).toInt()
 )
+
+/** Bật một trong các chức năng xuống app thì tự dùng giao diện gọi của app; tắt hết thì trả lại trạng thái trước đó. */
+fun Context.dongBoGiaoDienGoi() {
+    val prefs = getSharedPreferences("xuong_app", Context.MODE_PRIVATE)
+    val coBatChucNang = goiBaCuoc || goiBaCuoc2 || goiBaCuoc3 || soCoDinh.isNotEmpty()
+    val daTuTich = prefs.getBoolean("da_tu_tich_giao_dien", false)
+    if (coBatChucNang && !daTuTich) {
+        prefs.edit().putBoolean("da_tu_tich_giao_dien", true).putInt("trang_goi_cu", trangGoi).apply()
+        trangGoi = 0
+    } else if (!coBatChucNang && daTuTich) {
+        val cu = prefs.getInt("trang_goi_cu", CAC_TRANG_GOI.lastIndex)
+        prefs.edit().putBoolean("da_tu_tich_giao_dien", false).apply()
+        trangGoi = cu
+    }
+}

@@ -152,8 +152,8 @@ class MainActivity : Activity() {
             background = khungNeon(NEON, NEN_PHIM)
             setOnClickListener { startActivity(Intent(this@MainActivity, CaiDatActivity::class.java)) }
         }
-        nutLogChanSo = nutLogAo("0s") { bamLogAo(2) }
-        nutLog14s = nutLogAo("14s") { bamLogAo(3) }
+        nutLogChanSo = nutLogAo("0s") { bamLogAo(2); dongBoGiaoDienGoi() }
+        nutLog14s = nutLogAo("14s") { bamLogAo(3); dongBoGiaoDienGoi() }
         nutViTriAo = nutLogAo("VT") { batTatViTriAo() }
         hangTieuDe = hang()
         goc.addView(hangTieuDe.apply {
