@@ -1488,6 +1488,27 @@ class MainActivity : AppCompatActivity() {
         toast("Đã tắt vị trí ảo để lưu vị trí thật")
     }
 
+    /** Bật vị trí ảo rồi tắt lại ngay một lần để làm mới nguồn vị trí (dùng toạ độ vị trí ảo đã lưu). */
+    private fun bongViTriAoMotLan() {
+        val pr = getSharedPreferences("vitriao", MODE_PRIVATE)
+        val lat = pr.getString("lat", null)?.toDoubleOrNull() ?: return
+        val lng = pr.getString("lng", null)?.toDoubleOrNull() ?: return
+        try {
+            startForegroundService(Intent(this, VitriAoService::class.java).putExtra("lat", lat).putExtra("lng", lng))
+        } catch (e: Exception) {
+            return
+        }
+        map.postDelayed({
+            try {
+                stopService(Intent(this, VitriAoService::class.java))
+            } catch (_: Exception) {
+            }
+            viTriAoTatLuc = SystemClock.elapsedRealtimeNanos()
+            rawFix = null
+            curLoc = null
+        }, 400L)
+    }
+
     /** Điểm vị trí mới nhất còn trong [maxAgeMs] (từ bộ theo dõi hoặc hệ thống), hoặc null. */
     private fun recentFix(maxAgeMs: Long): Location? {
         val now = SystemClock.elapsedRealtimeNanos()
@@ -1530,18 +1551,31 @@ class MainActivity : AppCompatActivity() {
             }
             // Bấm Lưu là lưu ngay: dùng điểm GPS thật vừa nhận (trong 15 giây, chọn điểm sai số nhỏ nhất),
             // bộ theo dõi GPS luôn chạy nên gần như lúc nào cũng có sẵn, không phải chờ dò
+            // Lưu là lấy vị trí thật: tắt vị trí ảo trước (nếu đang bật)
+            tatViTriAo()
             val now = recentFix(15_000L)
             if (now != null) {
                 curLoc = now
                 cb(now)
                 return@withPermission
             }
-            // Hiếm: chưa có điểm GPS nào vừa nhận (vừa bật GPS) thì mới phải đợi điểm đầu tiên, tối đa 8 giây
+            var daXong = false
+            fun xong(loc: Location?) {
+                if (!daXong) {
+                    daXong = true
+                    if (loc != null) curLoc = loc
+                    cb(loc)
+                }
+            }
+            // Sau 2 giây mà chưa có vị trí thật: bật vị trí ảo rồi tắt lại một lần để làm mới
+            map.postDelayed({
+                if (!daXong) {
+                    val that = recentFix(15_000L)
+                    if (that != null) xong(that) else bongViTriAoMotLan()
+                }
+            }, 2000L)
             toast("Đang lấy vị trí…")
-            GpsSession(this, 8000L, 30f, { }, { loc ->
-                if (loc != null) curLoc = loc
-                cb(loc)
-            }).start()
+            GpsSession(this, 8000L, 30f, { }, { loc -> xong(loc) }).start()
         }
     }
 
