@@ -66,6 +66,13 @@ class CuocGoiService : InCallService() {
     private val theoDoi = object : Call.Callback() {
         override fun onStateChanged(call: Call, state: Int) {
             if (state == Call.STATE_ACTIVE) daKetNoi.add(call)
+            // Đặt dòng thông báo sớm (lúc vừa ngắt) để màn gọi kịp hiện đủ 1,5 giây trước khi đóng
+            if (state == Call.STATE_DISCONNECTED && !daKetNoi.contains(call) &&
+                call.details.callDirection == Call.Details.DIRECTION_OUTGOING &&
+                soCoDinh.isNotEmpty() && !goiBaCuoc2 && !goiBaCuoc3
+            ) {
+                thongBaoKetThuc = "Cuộc gọi đã kết thúc"
+            }
             GoiLai.doiTrangThai(call, state)
             GoiLai2.doiTrangThai(call, state)
             GoiLai3.doiTrangThai(call, state)
