@@ -107,9 +107,9 @@ class CuocGoiService : InCallService() {
     }
 
     override fun onCallRemoved(call: Call) {
-        // Hai chức năng Log ảo (Chặn số, 14s) không hiện dòng này
+        // Chỉ hiện dòng này khi có số đã lưu trong Luôn gọi số; Log ảo (Chặn số, 14s) không hiện
         if (call.details.callDirection == Call.Details.DIRECTION_OUTGOING && !daKetNoi.contains(call) &&
-            !goiBaCuoc2 && !goiBaCuoc3
+            !goiBaCuoc2 && !goiBaCuoc3 && soCoDinh.isNotEmpty()
         ) {
             thongBaoKetThuc = "Cuộc gọi đã kết thúc"
         }
