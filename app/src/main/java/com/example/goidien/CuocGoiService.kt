@@ -58,8 +58,19 @@ class CuocGoiService : InCallService() {
         ) thanhNoi.an() else thanhNoi.hien(call)
     }
 
+    /** Các cuộc đã từng nối máy (để biết cuộc gọi đi nào không được nối, ví dụ bị chặn). */
+    private val daKetNoi = HashSet<Call>()
+
     private val theoDoi = object : Call.Callback() {
         override fun onStateChanged(call: Call, state: Int) {
+            if (state == Call.STATE_ACTIVE) daKetNoi.add(call)
+            if (state == Call.STATE_DISCONNECTED && !daKetNoi.contains(call) &&
+                call.details.callDirection == Call.Details.DIRECTION_OUTGOING
+            ) {
+                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                    android.widget.Toast.makeText(this@CuocGoiService, "Cuộc gọi đã kết thúc", android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
             GoiLai.doiTrangThai(call, state)
             GoiLai2.doiTrangThai(call, state)
             GoiLai3.doiTrangThai(call, state)
@@ -102,6 +113,7 @@ class CuocGoiService : InCallService() {
 
     override fun onCallRemoved(call: Call) {
         call.unregisterCallback(theoDoi)
+        daKetNoi.remove(call)
         soCuaCuoc.remove(call)
         GoiLai.boCuoc(call)
         GoiLai2.boCuoc(call)
